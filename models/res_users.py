@@ -18,8 +18,13 @@ class ResUsers(models.Model):
 
     @api.depends('group_ids')
     def _compute_is_it_support_staff(self):
-        agent_group = self.env.ref('it_support_management.group_it_support_agent')
-        manager_group = self.env.ref('it_support_management.group_it_support_manager')
-        staff_groups = agent_group | manager_group
+        # raise_if_not_found=False: during a fresh install this stored field is
+        # first computed before the security data (the groups) is loaded.
+        staff_groups = self.env['res.groups']
+        for xmlid in ('it_support_management.group_it_support_agent',
+                      'it_support_management.group_it_support_manager'):
+            group = self.env.ref(xmlid, raise_if_not_found=False)
+            if group:
+                staff_groups |= group
         for user in self:
             user.is_it_support_staff = bool(user.group_ids & staff_groups)
