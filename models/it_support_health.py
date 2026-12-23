@@ -144,6 +144,27 @@ class ItSupportSchoolStatus(models.Model):
                 dict(vals, customer_id=report.customer_id.id))
         return status_row
 
+    def action_view_health_trends(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Health Trends — %s' % self.customer_id.name,
+            'res_model': 'it.support.health.report',
+            'view_mode': 'graph,pivot,list',
+            'domain': [('customer_id', '=', self.customer_id.id)],
+            'context': {'graph_measure': 'disk_used_pct'},
+        }
+
+    def action_view_tickets(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Tickets — %s' % self.customer_id.name,
+            'res_model': 'it.support.ticket',
+            'view_mode': 'graph,pivot,list,form',
+            'domain': [('customer_id', '=', self.customer_id.id)],
+        }
+
     @api.model
     def _cron_refresh_status(self):
         """Hourly: ensure a dashboard row per linked school and flag schools

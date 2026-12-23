@@ -1,6 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Dashboard: one row per school, warning schools first -->
+    <!-- Dashboard KPI cards: one card per school, warning schools first -->
+    <record id="view_it_support_school_status_kanban" model="ir.ui.view">
+        <field name="name">it.support.school.status.kanban</field>
+        <field name="model">it.support.school.status</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard" create="false" delete="false">
+                <field name="status"/>
+                <field name="disk_used_pct"/>
+                <field name="ticket_overdue"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_card">
+                            <div class="o_kanban_record_top mb-2">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="customer_id"/>
+                                    </strong>
+                                </div>
+                                <span t-if="record.status.raw_value == 'warning'"
+                                      class="badge text-bg-danger">Warning</span>
+                                <span t-elif="record.status.raw_value == 'ok'"
+                                      class="badge text-bg-success">OK</span>
+                                <span t-elif="record.status.raw_value == 'stale'"
+                                      class="badge text-bg-warning">No Recent Report</span>
+                                <span t-else="" class="badge text-bg-secondary">No Report Yet</span>
+                            </div>
+                            <div class="row g-2 text-center">
+                                <div class="col-4">
+                                    <div class="fs-5 fw-bold"><field name="ticket_open"/></div>
+                                    <div class="text-muted small">Open tickets</div>
+                                </div>
+                                <div class="col-4">
+                                    <div t-attf-class="fs-5 fw-bold #{record.ticket_overdue.raw_value &gt; 0 ? 'text-danger' : ''}">
+                                        <field name="ticket_overdue"/>
+                                    </div>
+                                    <div class="text-muted small">Overdue</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fs-5 fw-bold"><field name="ticket_done"/></div>
+                                    <div class="text-muted small">Done</div>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <div class="d-flex justify-content-between small">
+                                    <span class="text-muted">Disk used</span>
+                                    <span><field name="disk_used_pct"/>%</span>
+                                </div>
+                                <field name="disk_used_pct" widget="progressbar"/>
+                            </div>
+                            <div class="row g-2 mt-1 small">
+                                <div class="col-6">
+                                    <span class="text-muted">Backup age:</span>
+                                    <field name="backup_age_hours"/> h
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted">SSH failed:</span>
+                                    <field name="ssh_failed"/>
+                                </div>
+                                <div class="col-12 text-muted">
+                                    Last report: <field name="reported_at"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Dashboard list: one row per school, warning schools first -->
     <record id="view_it_support_school_status_list" model="ir.ui.view">
         <field name="name">it.support.school.status.list</field>
         <field name="model">it.support.school.status</field>
@@ -12,7 +81,7 @@
                        decoration-warning="status in ('stale', 'no_report')"
                        decoration-success="status == 'ok'"/>
                 <field name="reported_at" string="Last Report"/>
-                <field name="disk_used_pct" string="Disk Used %"/>
+                <field name="disk_used_pct" string="Disk Used %" widget="progressbar"/>
                 <field name="disk_free_gb" string="Disk Free GB" optional="hide"/>
                 <field name="backup_age_hours" string="Backup Age (h)"/>
                 <field name="ssh_failed" string="SSH Failed"/>
@@ -32,7 +101,21 @@
         <field name="arch" type="xml">
             <form string="School Health" create="false" delete="false">
                 <sheet>
-                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_health_trends" type="object"
+                                class="oe_stat_button" icon="fa-line-chart">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Health Trends</span>
+                            </div>
+                        </button>
+                        <button name="action_view_tickets" type="object"
+                                class="oe_stat_button" icon="fa-ticket">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="ticket_total"/></span>
+                                <span class="o_stat_text">Tickets</span>
+                            </div>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="customer_id" readonly="1"/></h1>
                     </div>
@@ -49,7 +132,7 @@
                             <field name="cpus"/>
                             <field name="mem_available_mb"/>
                             <field name="mem_total_mb"/>
-                            <field name="disk_used_pct"/>
+                            <field name="disk_used_pct" widget="progressbar"/>
                             <field name="disk_free_gb"/>
                         </group>
                         <group string="Backup &amp; Security">
@@ -94,7 +177,7 @@
     <record id="action_it_support_school_status" model="ir.actions.act_window">
         <field name="name">School Health Dashboard</field>
         <field name="res_model">it.support.school.status</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
     </record>
 
     <menuitem id="menu_it_support_school_status"
@@ -103,6 +186,84 @@
               action="action_it_support_school_status"
               groups="group_it_support_agent,group_it_support_manager"
               sequence="15"/>
+
+    <!-- Health trend charts from report history (all schools) -->
+    <record id="view_it_support_health_report_graph" model="ir.ui.view">
+        <field name="name">it.support.health.report.graph</field>
+        <field name="model">it.support.health.report</field>
+        <field name="arch" type="xml">
+            <graph string="Health Trends" type="line" stacked="false">
+                <field name="reported_at" interval="day"/>
+                <field name="disk_used_pct" type="measure"/>
+                <field name="customer_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_it_support_health_report_pivot" model="ir.ui.view">
+        <field name="name">it.support.health.report.pivot</field>
+        <field name="model">it.support.health.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Health Reports">
+                <field name="customer_id" type="row"/>
+                <field name="reported_at" interval="day" type="col"/>
+                <field name="disk_used_pct" type="measure"/>
+                <field name="backup_age_hours" type="measure"/>
+                <field name="ssh_failed" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_it_support_health_trends" model="ir.actions.act_window">
+        <field name="name">Health Trends</field>
+        <field name="res_model">it.support.health.report</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="context">{'graph_measure': 'disk_used_pct'}</field>
+    </record>
+
+    <menuitem id="menu_it_support_health_trends"
+              name="Health Trends"
+              parent="menu_it_support_root"
+              action="action_it_support_health_trends"
+              groups="group_it_support_agent,group_it_support_manager"
+              sequence="16"/>
+
+    <!-- Ticket charts by status / time -->
+    <record id="view_it_support_ticket_graph" model="ir.ui.view">
+        <field name="name">it.support.ticket.graph</field>
+        <field name="model">it.support.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Tickets by Status" type="bar" stacked="true">
+                <field name="customer_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_it_support_ticket_pivot" model="ir.ui.view">
+        <field name="name">it.support.ticket.pivot</field>
+        <field name="model">it.support.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="Tickets">
+                <field name="customer_id" type="row"/>
+                <field name="create_date" interval="month" type="col"/>
+                <field name="state" type="row"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_it_support_ticket_charts" model="ir.actions.act_window">
+        <field name="name">Ticket Charts</field>
+        <field name="res_model">it.support.ticket</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+    </record>
+
+    <menuitem id="menu_it_support_ticket_charts"
+              name="Ticket Charts"
+              parent="menu_it_support_root"
+              action="action_it_support_ticket_charts"
+              groups="group_it_support_agent,group_it_support_manager"
+              sequence="17"/>
 
     <!-- Health report history across schools -->
     <record id="view_it_support_health_report_list" model="ir.ui.view">
