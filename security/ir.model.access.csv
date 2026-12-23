@@ -47,3 +47,7 @@ access_it_support_channel_link_manager,it.support.channel.link.manager,model_it_
 access_it_support_synced_message_agent,it.support.synced.message.agent,model_it_support_synced_message,group_it_support_agent,1,0,0,0
 access_it_support_synced_message_manager,it.support.synced.message.manager,model_it_support_synced_message,group_it_support_manager,1,1,1,1
 access_it_support_discuss_bridge_manager,it.support.discuss.bridge.manager,model_it_support_discuss_bridge,group_it_support_manager,1,0,0,0
+access_it_support_health_report_agent,it.support.health.report.agent,model_it_support_health_report,group_it_support_agent,1,0,0,0
+access_it_support_health_report_manager,it.support.health.report.manager,model_it_support_health_report,group_it_support_manager,1,1,1,1
+access_it_support_school_status_agent,it.support.school.status.agent,model_it_support_school_status,group_it_support_agent,1,0,0,0
+access_it_support_school_status_manager,it.support.school.status.manager,model_it_support_school_status,group_it_support_manager,1,1,1,1

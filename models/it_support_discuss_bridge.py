@@ -128,6 +128,10 @@ class ItSupportDiscussBridge(models.AbstractModel):
                 'channel_id': channel.id,
             })
         self._check_api_user(link)
+        # First connection by a per-school API account binds it to this
+        # customer, so later calls are isolated to this school.
+        if not link.api_user_id and (self.env.user.login or '').endswith('@tabonline.local'):
+            link.api_user_id = self.env.user.id
         channel = link.channel_id
         desired = self._staff_partners() | self.env.user.partner_id
         current = channel.channel_member_ids.mapped('partner_id')
@@ -278,6 +282,104 @@ class ItSupportDiscussBridge(models.AbstractModel):
                 } for att in msg.attachment_ids],
             })
         return {'messages': result, 'latest_message_id': latest_id}
+
+    @api.model
+    def bridge_health_report(self, customer_id, metrics):
+        """Daily (07:00 school time) / on-demand server health report.
+        Only the school's own bound API account may report for it."""
+        customer = self._check_customer(customer_id)
+        link = self.env['it.support.channel.link'].sudo().search(
+            [('customer_id', '=', customer.id)], limit=1)
+        if not link:
+            raise UserError(_(
+                '%s is not connected yet. Call bridge_connect first.'
+            ) % customer.name)
+        self._check_api_user(link)
+        metrics = metrics or {}
+
+        def to_float(key):
+            try:
+                return float(metrics.get(key) or 0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        def to_int(key):
+            try:
+                return int(float(metrics.get(key) or 0))
+            except (TypeError, ValueError):
+                return 0
+
+        def to_datetime(key):
+            value = metrics.get(key)
+            if not value:
+                return False
+            try:
+                return fields.Datetime.to_datetime(value)
+            except (TypeError, ValueError):
+                return False
+
+        warnings = metrics.get('warnings') or []
+        if isinstance(warnings, str):
+            warnings = [warnings]
+        status = metrics.get('status') if metrics.get('status') in ('ok', 'warning') else (
+            'warning' if warnings else 'ok')
+        report = self.env['it.support.health.report'].sudo().create({
+            'customer_id': customer.id,
+            'reported_at': to_datetime('reported_at') or fields.Datetime.now(),
+            'status': status,
+            'load1': to_float('load1'),
+            'load5': to_float('load5'),
+            'cpus': to_int('cpus'),
+            'mem_available_mb': to_int('mem_available_mb'),
+            'mem_total_mb': to_int('mem_total_mb'),
+            'disk_used_pct': to_float('disk_used_pct'),
+            'disk_free_gb': to_float('disk_free_gb'),
+            'backup_name': metrics.get('backup_name') or False,
+            'backup_size_mb': to_float('backup_size_mb'),
+            'backup_at': to_datetime('backup_at'),
+            'backup_age_hours': to_float('backup_age_hours'),
+            'ssh_failed': to_int('ssh_failed'),
+            'new_users_24h': to_int('new_users_24h'),
+            'warnings': '\n'.join(str(w) for w in warnings) or False,
+        })
+        self.env['it.support.school.status']._upsert_from_report(report)
+        if status == 'warning':
+            self._post_health_warning(link, customer, report)
+        return {
+            'report_id': report.id,
+            'customer_id': customer.id,
+            'status': status,
+            'received_at': fields.Datetime.to_string(report.received_at),
+        }
+
+    @api.model
+    def _post_health_warning(self, link, customer, report):
+        """Alert the support team in the school's channel. Marked
+        origin=school so it is not echoed back to the school."""
+        try:
+            origin_ref = 'health:%s' % report.id
+            Synced = self.env['it.support.synced.message'].sudo()
+            if Synced.search([
+                ('link_id', '=', link.id), ('origin_ref', '=', origin_ref),
+            ], limit=1):
+                return
+            warning_lines = ''.join(
+                '<li>%s</li>' % line
+                for line in (report.warnings or '').splitlines() if line.strip())
+            body = Markup(
+                '<p><strong>⚠️ %s — %s</strong></p><ul>%s</ul>'
+            ) % (_('Server health warning'), customer.name, Markup(warning_lines))
+            message = link.channel_id.sudo().message_post(
+                body=body,
+                author_id=self.env.user.partner_id.id,
+                message_type='comment',
+                subtype_xmlid='mail.mt_comment',
+            )
+            self._record_synced(link, 'school', origin_ref, message)
+        except Exception:
+            _logger.exception(
+                'Discuss bridge: failed to post health warning for %s',
+                customer.name)
 
     # ------------------------------------------------------------------
     # Ticket auto-post (called from it.support.ticket.create)
