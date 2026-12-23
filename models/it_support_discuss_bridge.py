@@ -196,6 +196,9 @@ class ItSupportDiscussBridge(models.AbstractModel):
             'channel_name': link.channel_id.name,
             'customer_id': customer.id,
             'customer_name': customer.name,
+            # The school names its own channel after the TabOnline company
+            # name (Nguyen, 22/12/2026), so return it from the source.
+            'company_name': self.env.company.name,
         }
 
     @api.model
