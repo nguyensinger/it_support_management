@@ -1,6 +1,24 @@
+// Client actions using Layout have no .o_action flex wrapper: ControlPanel
+// and main.o_content sit directly in .o_action_manager (block), so
+// o_content collapses to height 0 when its child is absolutely positioned.
+// Make the action manager a flex column for this screen so o_content fills
+// the space under the control panel and the grid can scroll inside it.
+.o_action_manager:has(> .o_content > .o_health_trends) {
+    display: flex;
+    flex-direction: column;
+
+    > .o_control_panel {
+        flex: 0 0 auto;
+    }
+
+    > .o_content {
+        flex: 1 1 auto;
+        min-height: 0;
+        position: relative;
+    }
+}
+
 .o_health_trends {
-    // Fill the action content area exactly (like .o_view_controller) so the
-    // grid scrolls instead of being clipped at the bottom.
     position: absolute;
     inset: 0;
     overflow-y: auto;
