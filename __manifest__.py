@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'IT Support Management',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Services/Helpdesk',
     'summary': 'Customer IT support management: devices, tickets, onsite/online, time tracking, billing',
     'description': """
@@ -53,6 +53,7 @@ IT support service management module for customers:
         # views
         'views/it_customer_device_views.xml',
         'views/it_support_end_user_views.xml',
+        'views/it_support_channel_link_views.xml',
         'views/it_support_type_views.xml',
         'views/it_support_ticket_views.xml',
         'views/it_support_session_views.xml',

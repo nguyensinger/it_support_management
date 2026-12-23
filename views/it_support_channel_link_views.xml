@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_it_support_channel_link_list" model="ir.ui.view">
+        <field name="name">it.support.channel.link.list</field>
+        <field name="model">it.support.channel.link</field>
+        <field name="arch" type="xml">
+            <list string="School Discuss Channels">
+                <field name="customer_id"/>
+                <field name="channel_id"/>
+                <field name="api_user_id" optional="hide"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_support_channel_link_form" model="ir.ui.view">
+        <field name="name">it.support.channel.link.form</field>
+        <field name="model">it.support.channel.link</field>
+        <field name="arch" type="xml">
+            <form string="School Discuss Channel">
+                <sheet>
+                    <group>
+                        <field name="customer_id"/>
+                        <field name="channel_id"/>
+                        <field name="api_user_id"/>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_support_channel_link" model="ir.actions.act_window">
+        <field name="name">School Discuss Channels</field>
+        <field name="res_model">it.support.channel.link</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_it_support_channel_link"
+              name="School Discuss Channels"
+              parent="menu_it_support_master_data"
+              action="action_it_support_channel_link"
+              groups="group_it_support_manager"
+              sequence="60"/>
+</odoo>

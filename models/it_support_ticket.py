@@ -226,6 +226,9 @@ class ItSupportTicket(models.Model):
             # assigned" FCM push below (see write()), so this method only needs to
             # handle the "still unassigned after create" case itself.
             rec._auto_assign_on_duty_agent()
+            # Post the ticket into the customer's shared Discuss channel
+            # (school bridge). Never blocks ticket creation.
+            self.env['it.support.discuss.bridge'].post_ticket_to_channel(rec)
             # Notify on-duty agents of the new ticket (especially if still unassigned)
             self.env['bus.bus']._sendone(rec._get_dispatch_channel(), 'it_support_new_ticket', {
                 'ticket_id': rec.id,
