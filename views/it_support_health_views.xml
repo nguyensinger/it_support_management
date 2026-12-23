@@ -221,10 +221,16 @@
         <field name="context">{'graph_measure': 'disk_used_pct'}</field>
     </record>
 
+    <!-- All metrics at once: one small chart per metric, click for detail -->
+    <record id="action_it_support_health_trends_dashboard" model="ir.actions.client">
+        <field name="name">Health Trends</field>
+        <field name="tag">it_support_health_trends</field>
+    </record>
+
     <menuitem id="menu_it_support_health_trends"
               name="Health Trends"
               parent="menu_it_support_root"
-              action="action_it_support_health_trends"
+              action="action_it_support_health_trends_dashboard"
               groups="group_it_support_agent,group_it_support_manager"
               sequence="16"/>
 
@@ -277,8 +283,16 @@
                        decoration-danger="status == 'warning'"
                        decoration-success="status == 'ok'"/>
                 <field name="disk_used_pct"/>
+                <field name="disk_free_gb" optional="hide"/>
+                <field name="mem_available_mb" optional="hide"/>
+                <field name="mem_total_mb" optional="hide"/>
+                <field name="load1" optional="hide"/>
+                <field name="load5" optional="hide"/>
                 <field name="backup_age_hours"/>
+                <field name="backup_size_mb" optional="hide"/>
                 <field name="ssh_failed"/>
+                <field name="new_users_24h" optional="hide"/>
+                <field name="cpus" optional="hide"/>
                 <field name="warning_count"/>
             </list>
         </field>

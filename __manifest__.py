@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'IT Support Management',
-    'version': '19.0.1.3.0',
+    'version': '19.0.1.4.0',
     'category': 'Services/Helpdesk',
     'summary': 'Customer IT support management: devices, tickets, onsite/online, time tracking, billing',
     'description': """
@@ -94,6 +94,11 @@ IT support service management module for customers:
     'assets': {
         'web.assets_frontend': [
             'it_support_management/static/src/js/portal_home_counters_patch.js',
+        ],
+        'web.assets_backend': [
+            'it_support_management/static/src/health_trends/health_trends.js',
+            'it_support_management/static/src/health_trends/health_trends.xml',
+            'it_support_management/static/src/health_trends/health_trends.scss',
         ],
     },
     'installable': True,

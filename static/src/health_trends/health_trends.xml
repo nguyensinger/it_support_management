@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="it_support_management.HealthTrendsDashboard">
+        <Layout display="{ controlPanel: {} }">
+            <t t-set-slot="layout-actions">
+                <div class="btn-group" role="group">
+                    <button t-foreach="[7, 30, 90]" t-as="days" t-key="days"
+                            t-attf-class="btn btn-sm #{state.days === days ? 'btn-primary' : 'btn-secondary'}"
+                            t-on-click="() => this.setDays(days)">
+                        <t t-esc="days"/> days
+                    </button>
+                </div>
+            </t>
+            <div class="o_health_trends p-3">
+                <div t-if="state.loading" class="text-muted">Loading…</div>
+                <div t-elif="!state.hasData" class="alert alert-info">
+                    No health reports yet. Schools send one every day at 07:00 school time.
+                </div>
+                <t t-else="">
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        <span t-foreach="state.schools" t-as="school" t-key="school.id">
+                            <span class="o_health_trends_dot"
+                                  t-attf-style="background-color: #{school.color};"/>
+                            <t t-esc="school.name"/>
+                        </span>
+                    </div>
+                    <div class="row g-3">
+                        <div t-foreach="state.metrics" t-as="metric" t-key="metric.field"
+                             class="col-12 col-md-6 col-xl-4">
+                            <div class="card h-100 o_health_trends_card"
+                                 t-on-click="() => this.openDetail(metric)"
+                                 title="Click to open the detailed list">
+                                <div class="card-body py-2">
+                                    <div class="d-flex justify-content-between align-items-baseline">
+                                        <strong t-esc="metric.label"/>
+                                        <span class="text-muted small">
+                                            <t t-esc="metric.minLabel"/> – <t t-esc="metric.maxLabel"/>
+                                        </span>
+                                    </div>
+                                    <svg viewBox="0 0 320 110" class="w-100 o_health_trends_svg"
+                                         preserveAspectRatio="none">
+                                        <t t-foreach="metric.series" t-as="serie" t-key="serie.schoolId">
+                                            <polyline t-if="!serie.singlePoint"
+                                                      t-att-points="serie.points"
+                                                      t-att-stroke="serie.color"
+                                                      fill="none" stroke-width="2"
+                                                      vector-effect="non-scaling-stroke"/>
+                                            <circle t-if="serie.singlePoint"
+                                                    t-att-cx="serie.singlePoint[0]"
+                                                    t-att-cy="serie.singlePoint[1]"
+                                                    r="3" t-att-fill="serie.color"/>
+                                        </t>
+                                    </svg>
+                                    <div class="d-flex flex-wrap gap-3 small">
+                                        <span t-foreach="metric.series" t-as="serie" t-key="serie.schoolId">
+                                            <span class="o_health_trends_dot"
+                                                  t-attf-style="background-color: #{serie.color};"/>
+                                            <t t-esc="serie.name"/>:
+                                            <strong t-esc="serie.latest"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </Layout>
+    </t>
+</templates>

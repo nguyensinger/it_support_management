@@ -1,0 +1,24 @@
+.o_health_trends {
+    overflow-y: auto;
+    height: 100%;
+
+    .o_health_trends_card {
+        cursor: pointer;
+
+        &:hover {
+            box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+        }
+    }
+
+    .o_health_trends_svg {
+        height: 110px;
+    }
+
+    .o_health_trends_dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 4px;
+    }
+}

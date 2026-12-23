@@ -147,12 +147,10 @@ class ItSupportSchoolStatus(models.Model):
     def action_view_health_trends(self):
         self.ensure_one()
         return {
-            'type': 'ir.actions.act_window',
+            'type': 'ir.actions.client',
             'name': 'Health Trends — %s' % self.customer_id.name,
-            'res_model': 'it.support.health.report',
-            'view_mode': 'graph,pivot,list',
-            'domain': [('customer_id', '=', self.customer_id.id)],
-            'context': {'graph_measure': 'disk_used_pct'},
+            'tag': 'it_support_health_trends',
+            'context': {'customer_id': self.customer_id.id},
         }
 
     def action_view_tickets(self):
