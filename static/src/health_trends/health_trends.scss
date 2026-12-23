@@ -1,6 +1,9 @@
 .o_health_trends {
+    // Fill the action content area exactly (like .o_view_controller) so the
+    // grid scrolls instead of being clipped at the bottom.
+    position: absolute;
+    inset: 0;
     overflow-y: auto;
-    height: 100%;
 
     .o_health_trends_card {
         cursor: pointer;
