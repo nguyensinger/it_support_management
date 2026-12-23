@@ -219,6 +219,17 @@ class ItSupportTicket(models.Model):
 
     @api.model
     def create(self, vals_list):
+        # Per-school API account isolation: if the calling user is bound to
+        # one customer's Discuss channel link, it may only create tickets
+        # for that customer.
+        bound_link = self.env['it.support.channel.link'].sudo().search(
+            [('api_user_id', '=', self.env.user.id)], limit=1)
+        if bound_link:
+            for vals in vals_list:
+                if vals.get('customer_id') != bound_link.customer_id.id:
+                    raise UserError(_(
+                        'This API account may only create tickets for %s.'
+                    ) % bound_link.customer_id.name)
         records = super().create(vals_list)
         for rec in records:
             # _auto_assign_on_duty_agent() calls write({'agent_id': ...}) when it finds
