@@ -153,9 +153,8 @@ export class HealthTrendsDashboard extends Component {
             type: "ir.actions.act_window",
             name: `${_t("Health Reports")} — ${metric.label}`,
             res_model: "it.support.health.report",
-            view_mode: "list,form,graph,pivot",
+            views: [[false, "list"], [false, "form"], [false, "graph"], [false, "pivot"]],
             domain,
-            context: { search_default_group_customer: 1 },
         });
     }
 }
