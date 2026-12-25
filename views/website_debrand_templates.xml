@@ -3,23 +3,26 @@
     <!-- Strip remaining core-Odoo branding from the backend/portal login page
          and the customer portal document sidebar (invoices, tickets, etc. viewed
          via portal links) - the website frontend footer's "Powered by Odoo" is
-         already removed in website_footer_templates.xml. -->
+         already removed in website_footer_templates.xml.
+         Branding is dynamic per company (res_company / company) so each
+         database shows its own company name - VM Tech on the VM Tech DB,
+         TabOnline on the TabOnline DB - instead of a hard-coded name. -->
 
-    <template id="web_layout_title_debrand" inherit_id="web.layout" name="VM TECH: Page title fallback">
+    <template id="web_layout_title_debrand" inherit_id="web.layout" name="Company: Page title fallback">
         <xpath expr="//title" position="replace">
-            <title t-esc="title or 'VM TECH'"/>
+            <title t-esc="title or res_company.name"/>
         </xpath>
     </template>
 
-    <template id="web_login_footer_debrand" inherit_id="web.login_layout" name="VM TECH: Login page footer">
+    <template id="web_login_footer_debrand" inherit_id="web.login_layout" name="Company: Login page footer">
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <a href="https://vmtech.ca" target="_blank">Powered by <span>VM TECH</span></a>
+            <a t-att-href="res_company.website or '#'" target="_blank">Powered by <span t-esc="res_company.name"/></a>
         </xpath>
     </template>
 
-    <template id="portal_sidebar_footer_debrand" inherit_id="portal.portal_record_sidebar" name="VM TECH: Portal sidebar footer">
+    <template id="portal_sidebar_footer_debrand" inherit_id="portal.portal_record_sidebar" name="Company: Portal sidebar footer">
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <a href="https://vmtech.ca" target="_blank">VM TECH</a>
+            <a t-att-href="res_company.website or '#'" target="_blank" t-esc="res_company.name"/>
         </xpath>
     </template>
 
@@ -27,15 +30,15 @@
          updates, etc. sent via mail.thread.message_post) - these use these QWeb
          layout templates, not a mail.template record, so they need their own
          inherit here rather than living in it_support_mail_template_data.xml. -->
-    <template id="mail_notification_layout_debrand" inherit_id="mail.mail_notification_layout" name="VM TECH: Notification email footer">
+    <template id="mail_notification_layout_debrand" inherit_id="mail.mail_notification_layout" name="Company: Notification email footer">
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <a href="https://vmtech.ca" target="_blank" t-att-style="'color: ' + (company.email_secondary_color or '#875A7B') + ';'">VM TECH</a>
+            <a t-att-href="company.website or '#'" target="_blank" t-att-style="'color: ' + (company.email_secondary_color or '#875A7B') + ';'" t-esc="company.name"/>
         </xpath>
     </template>
 
-    <template id="mail_notification_light_debrand" inherit_id="mail.mail_notification_light" name="VM TECH: Light notification email footer">
+    <template id="mail_notification_light_debrand" inherit_id="mail.mail_notification_light" name="Company: Light notification email footer">
         <xpath expr="//a[contains(@href, 'odoo.com')]" position="replace">
-            <a href="https://vmtech.ca" target="_blank" t-att-style="'color: ' + (company.email_secondary_color or '#875A7B') + ';'">VM TECH</a>
+            <a t-att-href="company.website or '#'" target="_blank" t-att-style="'color: ' + (company.email_secondary_color or '#875A7B') + ';'" t-esc="company.name"/>
         </xpath>
     </template>
 

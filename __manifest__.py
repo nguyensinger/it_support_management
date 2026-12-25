@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'IT Support Management',
-    'version': '19.0.1.4.3',
+    'version': '19.0.1.4.4',
     'category': 'Services/Helpdesk',
     'summary': 'Customer IT support management: devices, tickets, onsite/online, time tracking, billing',
     'description': """
