@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <field name="l10n_ca_pst" position="after">
                 <field name="etransfer_email" placeholder="e.g. payments@vmtech.ca"/>
+                <field name="show_client_downloads"/>
             </field>
         </field>
     </record>

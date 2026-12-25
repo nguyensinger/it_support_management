@@ -11,6 +11,10 @@ class WebsiteStaffDownload(http.Controller):
     (IT Support Agent/Manager), unlike /download which is the public page for
     customers to get the VM TECH Support Client."""
 
+    def _downloads_hidden(self):
+        company = request.website.company_id if request.website else request.env.company
+        return not company.show_client_downloads
+
     def _get_installer(self, name):
         return request.env['ir.attachment'].sudo().search([
             ('name', '=', name),
@@ -19,7 +23,7 @@ class WebsiteStaffDownload(http.Controller):
 
     @http.route('/staff/download', type='http', auth='user', website=True, sitemap=False)
     def staff_download_page(self, **kw):
-        if not request.env.user.has_group('it_support_management.group_it_support_agent'):
+        if self._downloads_hidden() or not request.env.user.has_group('it_support_management.group_it_support_agent'):
             return request.not_found()
         return request.render('it_support_management.page_staff_downloads', {
             'windows_installer': self._get_installer(WINDOWS_INSTALLER_NAME),
@@ -28,7 +32,7 @@ class WebsiteStaffDownload(http.Controller):
 
     @http.route('/staff/download/windows', type='http', auth='user', website=True)
     def staff_download_windows(self, **kw):
-        if not request.env.user.has_group('it_support_management.group_it_support_agent'):
+        if self._downloads_hidden() or not request.env.user.has_group('it_support_management.group_it_support_agent'):
             return request.not_found()
         installer = self._get_installer(WINDOWS_INSTALLER_NAME)
         if not installer:
@@ -37,7 +41,7 @@ class WebsiteStaffDownload(http.Controller):
 
     @http.route('/staff/download/mac', type='http', auth='user', website=True)
     def staff_download_mac(self, **kw):
-        if not request.env.user.has_group('it_support_management.group_it_support_agent'):
+        if self._downloads_hidden() or not request.env.user.has_group('it_support_management.group_it_support_agent'):
             return request.not_found()
         installer = self._get_installer(MAC_INSTALLER_NAME)
         if not installer:

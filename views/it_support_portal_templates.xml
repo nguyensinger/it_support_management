@@ -339,10 +339,14 @@
 
             <div class="row justify-content-center">
                 <div class="col-lg-7">
-                    <p class="mb-4">
+                    <p class="mb-4" t-if="res_company.show_client_downloads">
                         Install the VM TECH Support Client (<a href="/download">download here</a>) if you
                         haven't already, then enter this code when it asks - no need to know any technical
                         setup details, just fill in your own name and department when prompted.
+                    </p>
+                    <p class="mb-4" t-else="">
+                        Enter this code in the desktop client when it asks - no need to know any
+                        technical setup details, just fill in your own name and department when prompted.
                     </p>
 
                     <t t-if="pairing">

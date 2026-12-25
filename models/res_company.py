@@ -10,3 +10,10 @@ class ResCompany(models.Model):
         help='Shown on IT Support invoices under Payment Methods as the address customers '
              'should send Interac e-Transfer payments to.',
     )
+    show_client_downloads = fields.Boolean(
+        string='Show Client Downloads',
+        default=True,
+        help='When off, the public /download pages, the staff download pages and the '
+             'download link on the portal pairing page are hidden (404). Turn off for '
+             'companies that do not use the desktop client yet, e.g. TabOnline.',
+    )
